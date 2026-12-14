@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ES1 kartičky</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ES1 kartičky">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f1115; --panel:#181b22; --panel2:#1f232c; --line:#2a2f3a;
+  --tx:#e9ecf2; --mut:#9aa3b2; --acc:#7cb7ff;
+  --again:#e5534b; --hard:#d99a3a; --good:#3fb27f; --easy:#4f8fe6;
+  --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+sub{font-size:.62em;vertical-align:-.32em;line-height:0}
+sup{font-size:.62em;vertical-align:.55em;line-height:0}
+
+header{padding:calc(var(--sat) + 10px) 14px 6px;background:var(--bg)}
+.top{display:flex;align-items:center;gap:10px}
+.count{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.count small{font-weight:500;color:var(--mut);font-size:14px;margin-left:4px}
+.left{color:var(--mut);font-size:13px;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.ibtn{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:10px;
+  font-size:14px;padding:8px 11px;min-height:38px}
+.ibtn.warn{background:#4a1d1b;border-color:var(--again)}
+.ibtn:disabled{opacity:.35}
+.bar{height:5px;background:var(--panel2);border-radius:3px;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:10px 14px 4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--mut);
+  border-radius:20px;padding:8px 13px;font-size:14px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#08131f;font-weight:600}
+
+main{flex:1;min-height:0;padding:8px 14px;display:flex}
+.card{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:18px 18px 22px;overflow-y:auto;position:relative;will-change:transform;
+  -webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.card.anim{transition:transform .22s ease, opacity .22s ease}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.tag.der{color:#f0b96b;border-color:#5c4523}.tag.cudz{color:#8fd3b0;border-color:#24533d}
+.tag.ser{color:#c7a2ff;border-color:#47336b}
+.q{font-size:23px;line-height:1.38;font-weight:600}
+.hint{margin-top:auto;padding-top:20px;color:var(--mut);font-size:14px;text-align:center}
+.ans{display:none;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.card.flipped .ans{display:block}.card.flipped .hint{display:none}
+.fx{font-size:27px;line-height:1.45;font-weight:600;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;word-break:break-word}
+.txt{font-size:20px;line-height:1.5}
+.alt{margin-top:14px;font-size:15px;color:var(--mut)}
+.alt .fx{font-size:20px;color:var(--tx)}
+.note{margin-top:12px;font-size:16px;color:#c9d1dd;background:var(--panel2);border-radius:10px;padding:9px 12px}
+.src{margin-top:16px;font-size:12px;color:var(--mut)}
+.glow{position:absolute;inset:0;border-radius:18px;pointer-events:none;opacity:0;transition:opacity .1s}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;color:var(--mut)}
+.done b{font-size:26px;color:var(--tx)}
+
+footer{padding:8px 12px calc(var(--sab) + 12px);background:var(--bg)}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g{border:0;border-radius:14px;min-height:68px;font-size:17px;font-weight:700;color:#fff;padding:6px 2px}
+.g small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:3px}
+.g1{background:var(--again)}.g2{background:var(--hard)}.g3{background:var(--good)}.g4{background:var(--easy)}
+.show{width:100%;border:0;border-radius:14px;min-height:68px;font-size:19px;font-weight:700;background:var(--acc);color:#08131f}
+.g:active,.show:active,.chip:active,.ibtn:active{filter:brightness(.85)}
+.keys{display:none;text-align:center;color:var(--mut);font-size:12px;margin-top:8px}
+@media (hover:hover) and (pointer:fine){.keys{display:block}
+  main,header,.filters,footer{max-width:760px;width:100%;margin:0 auto}
+  body{align-items:stretch}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="count" id="count">0 / 0 <small>viem</small></div>
+    <div class="left" id="left"></div>
+    <button class="ibtn" id="undo" disabled aria-label="Späť">↶</button>
+    <button class="ibtn" id="reset">Reset</button>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+<nav class="filters" id="filters"></nav>
+<main id="main"></main>
+<footer id="foot"></footer>
+
+<script>
+const CARDS = [
+{
+"id": "k1",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Čo je prvý krok skoro každého zadania?",
+"a": "P_{pN} = P_{N}/η_{N} – príkon zo siete. P_{N} je výkon na hriadeli."
+},
+{
+"id": "k2",
+"src": "karticky",
+"kind": "teoria",
+"m": "der",
+"q": "Derivačný motor: straty sú dané v % – z čoho?",
+"a": "Z menovitého **príkonu** P_{pN}, nie z P_{N}."
+},
+{
+"id": "k3",
+"src": "karticky",
+"kind": "teoria",
+"m": "der",
+"q": "Derivačný: ako dostaneš R_{b}, keď poznáš ΔP_{b}?",
+"a": "Budenie je na plnom U_{N}: R_{b} = U_{N}²/ΔP_{b}, potom I_{b} = U_{N}/R_{b}."
+},
+{
+"id": "k4",
+"src": "karticky",
+"kind": "teoria",
+"m": "der",
+"q": "Derivačný: prúd kotvy z prúdu siete?",
+"a": "I_{aN} = I_{N} − I_{b}, kde I_{N} = P_{pN}/U_{N}."
+},
+{
+"id": "k5",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Ako z ΔP_{aN} dostaneš R_{a}?",
+"a": "R_{a} = ΔP_{aN}/I_{aN}² (Joulove straty R·I²)."
+},
+{
+"id": "k6",
+"src": "karticky",
+"kind": "teoria",
+"m": "cudz",
+"q": "Cudzobudený: ako dostaneš I_{aN}?",
+"a": "P_{paN} = P_{pN} − P_{pb}, potom I_{aN} = P_{paN}/U_{Na}."
+},
+{
+"id": "k7",
+"src": "karticky",
+"kind": "teoria",
+"m": "cudz",
+"q": "Cudzobudený s daným U_{iN}: ako dostaneš R_{a}?",
+"a": "ΔU_{a} = U_{Na} − U_{iN}, R_{a} = ΔU_{a}/I_{aN}."
+},
+{
+"id": "k8",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Napäťová rovnica motora?",
+"a": "U = U_{i} + R_{a}·I_{a}. Motor: U > U_{i}. Dynamo: U_{i} = U + R_{a}I_{a}."
+},
+{
+"id": "k9",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Dva vzorce s CΦ?",
+"a": "U_{i} = CΦ·Ω a M_{e} = CΦ·I_{a}. Tá istá konštanta."
+},
+{
+"id": "k10",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Prečo sa n_{N} musí previesť na Ω?",
+"a": "Vzorce chcú rad/s: Ω = 2πn/60. S n v min⁻¹ vyjde CΦ 9,55× zle."
+},
+{
+"id": "k11",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Rozdiel M_{eN} a M_{N}?",
+"a": "M_{eN} = CΦ·I_{aN} je vo vzduchovej medzere; M_{N} = P_{N}/Ω_{N} je na hriadeli. Rozdiel = M_{strát}."
+},
+{
+"id": "k12",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Ako skontroluješ výsledky bodov 1–3?",
+"a": "M_{strát}·Ω_{N} musí vyjsť = ΔP_{0}. Ak nie, niekde je chyba."
+},
+{
+"id": "k13",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Zložky strát naprázdno?",
+"a": "ΔP_{0} = ΔP_{Fe} (hysterézia + vírivé) + ΔP_{mec} (ložiská, kefy, ventilácia) + ΔP_{ad} (prídavné)."
+},
+{
+"id": "k14",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Prečo je I_{ak} taký veľký?",
+"a": "Pri n = 0 je U_{i} = 0, prúd brzdí len malý R_{a}: I_{ak} = U_{N}/R_{a} (10–30× I_{aN})."
+},
+{
+"id": "k15",
+"src": "karticky",
+"kind": "teoria",
+"m": "der",
+"q": "Derivačný: celkový prúd nakrátko zo siete?",
+"a": "I_{k} = I_{ak} + I_{b} – budenie ťahá prúd aj v pokoji."
+},
+{
+"id": "k16",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Spúšťací odpor – 3 kroky?",
+"a": "I_{as} = k·I_{aN} → R_{as} = U_{N}/I_{as} → R_{s} = R_{as} − R_{a}."
+},
+{
+"id": "k17",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Najčastejšia chyba pri R_{s}?",
+"a": "Napísať R_{s} = R_{as}. R_{a} v obvode už je, preto sa odčíta."
+},
+{
+"id": "k18",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Otáčky ideálne naprázdno?",
+"a": "Ω_{0} = U_{N}/CΦ (M_{e} = 0, I_{a} = 0). n_{0} = 60Ω_{0}/2π."
+},
+{
+"id": "k19",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Ako nakreslíš charakteristiku n = f(M)?",
+"a": "Priamka cez (0; n_{0}) a (M_{eN}; n_{N}). Vyznač M_{N} a M_{strát} (pri ≈ n_{0})."
+},
+{
+"id": "k20",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Rovnica charakteristiky?",
+"a": "Ω = U/CΦ − R_{a}/(CΦ)²·M_{e}. Klesá málo → tvrdá charakteristika."
+},
+{
+"id": "k21",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Čo znamená „Ω_{N} ≠ Ω_{0}“ v zadaní?",
+"a": "Naprázdno beží motor rýchlejšie než pri záťaži: na grafe sú to dva rôzne body."
+},
+{
+"id": "k22",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Daná CΦ, nedané n_{N} – čo s tým?",
+"a": "Ω_{N} = U_{iN}/CΦ, potom n_{N} = 60Ω_{N}/2π."
+},
+{
+"id": "k23",
+"src": "karticky",
+"kind": "teoria",
+"m": "der",
+"q": "Náhradná schéma derivačného motora?",
+"a": "R_{b} (+L_{b}) paralelne ku kotve na U_{N}; kotva = R_{a} v sérii s U_{i}. I = I_{a} + I_{b}."
+},
+{
+"id": "k24",
+"src": "karticky",
+"kind": "teoria",
+"m": "cudz",
+"q": "Náhradná schéma cudzobudeného motora?",
+"a": "Dva oddelené obvody: U_{b} → R_{b}; U_{Na} → R_{a} → U_{i}."
+},
+{
+"id": "k25",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Ako sa reguluje rýchlosť a čím?",
+"a": "Napätím (rovnobežky, pod n_{N}), odbudzovaním Φ↓ (nad n_{N}), odporom v kotve (vejár, stratové)."
+},
+{
+"id": "k26",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Ako sa reverzuje JS motor?",
+"a": "Prepólovaním kotvy (alebo budenia). Prepólovanie celého napájania smer nezmení."
+},
+{
+"id": "k27",
+"src": "karticky",
+"kind": "teoria",
+"m": "ser",
+"q": "Prečo sériový motor nesmie bežať naprázdno?",
+"a": "I → 0 ⇒ Φ → 0 ⇒ n → ∞. Rozletí sa."
+},
+{
+"id": "k28",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "η je 85 % – čo dosadíš?",
+"a": "0,85. S 85 vyjde príkon 100× menší."
+},
+{
+"id": "k29",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Teória: úloha komutátora a min. počet lamiel?",
+"a": "Mechanický menič frekvencie: v dyname usmerňuje striedavé U_{i} kotvy, v motore strieda prúd v kotve. Motor min. 3 lamely – inak mŕtva poloha. (skriptá s. 19–20)"
+},
+{
+"id": "k30",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Teória: prečo má JS stroj nižšiu η ako trafo?",
+"a": "Pribudnú mechanické straty (ložiská, kefy, ventilácia). η ≈ 74–91 %. (s. 21–22)"
+},
+{
+"id": "k31",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Teória: slučkové vs. vlnové vinutie?",
+"a": "Slučkové: 2a = 2p vetiev, veľké prúdy, treba vyrovnávacie spojky. Vlnové: vždy 2 vetvy, menšie prúdy, vyššie napätia. (s. 32–35)"
+},
+{
+"id": "k32",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Teória: čo je komutácia a prečo kefy iskria?",
+"a": "Obrátenie prúdu v cievke skratovanej kefou. Indukčnosť cievky dá reaktančné napätie u_{r} = L·di/dt, ktoré brzdí zmenu → oblúk na hrane lamely. (s. 44–51)"
+},
+{
+"id": "k33",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Teória: pomocné (komutačné) póly?",
+"a": "Medzi hlavnými pólmi, v sérii s kotvou, nenasýtené. Rušia reakciu kotvy a u_{r} v neutrálnej zóne. (s. 54–56)"
+},
+{
+"id": "k34",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Teória: reakcia kotvy?",
+"a": "Pole prúdu kotvy deformuje hlavné pole a posúva neutrálu; v nasýtenom stroji celkový tok klesne. Ruší ju kompenzačné vinutie. (s. 58–66)"
+},
+{
+"id": "k35",
+"src": "karticky",
+"kind": "teoria",
+"m": "der",
+"q": "Teória: 4 podmienky samobudenia derivačného dynama?",
+"a": "Remanentný tok, R_{b} menší ako kritický, otáčky nad kritické, správna polarita budenia voči smeru točenia. (s. 76–80)"
+},
+{
+"id": "k36",
+"src": "karticky",
+"kind": "teoria",
+"m": "der",
+"q": "Teória: ako má byť nabudený derivačný motor pri rozbehu?",
+"a": "Naplno (Φ max), aby dal najväčší záberový moment pri obmedzenom prúde. (s. 98, 103)"
+},
+{
+"id": "k37",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Teória: regulácia na konštantný moment vs. výkon?",
+"a": "Do n_{N} napätím pri plnom Φ → konštantný moment. Nad n_{N} odbudzovaním pri U_{N} → konštantný výkon, M klesá ~1/Ω. (s. 91–96)"
+},
+{
+"id": "k38",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Teória: 3 druhy elektrického brzdenia?",
+"a": "Do odporov (dynamo do rezistora), rekuperačné (U_{i} > U, energia do siete), protiprúdom (prepólovanie, pri n = 0 odpojiť). (s. 99–100)"
+},
+{
+"id": "k39",
+"src": "karticky",
+"kind": "teoria",
+"m": "vseob",
+"q": "Pasca v knihe: R_{sp1} v rov. 2.207?",
+"a": "Tam je to **celkový** odpor obvodu kotvy (vrátane ΣR_{a}). Vonkajší spúšťací odpor = R_{sp1} − ΣR_{a}. (s. 104)"
+},
+{
+"id": "t1",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "0 · Vždy platí",
+"q": "napätie kotvy: U = ?",
+"a": "U = U_{i} + R_{a} · I_{a}",
+"tab": null,
+"note": null
+},
+{
+"id": "t2",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "0 · Vždy platí",
+"q": "indukované napätie: U_{i} = ?",
+"a": "U_{i} = CΦ · Ω",
+"tab": null,
+"note": null
+},
+{
+"id": "t3",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "0 · Vždy platí",
+"q": "moment: M_{e} = ?",
+"a": "M_{e} = CΦ · I_{a}",
+"tab": null,
+"note": null
+},
+{
+"id": "t4",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "0 · Vždy platí",
+"q": "uhlová rýchlosť: Ω = ?",
+"a": "Ω = 2π · n / 60",
+"tab": "Ω_{N} = 2π·n_{N} / 60",
+"note": "v Z4 naopak Ω_{N} = U_{iN}/CΦ"
+},
+{
+"id": "t5",
+"src": "oba",
+"kind": "vzorec",
+"m": "cudz",
+"sec": "1 · Budenie a príkony",
+"q": "budiaci prúd: I_{b} = ?",
+"a": "I_{b} = U_{b} / R_{b}",
+"tab": "I_{b} = U_{b}/R_{b}",
+"note": "len cudzobudený"
+},
+{
+"id": "t6",
+"src": "oba",
+"kind": "vzorec",
+"m": "cudz",
+"sec": "1 · Budenie a príkony",
+"q": "príkon budenia: P_{pb} = ?",
+"a": "P_{pb} = U_{b} · I_{b}",
+"tab": "P_{pb} = U_{b}·I_{b}",
+"note": "len cudzobudený"
+},
+{
+"id": "t7",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "1 · Budenie a príkony",
+"q": "menovitý príkon: P_{pN} = ?",
+"a": "P_{pN} = P_{N} / η_{N}",
+"tab": "P_{pN} = P_{N} / η_{N}",
+"note": "vždy prvý krok; v Z4 opačne η = P_{N}/P_{pN}"
+},
+{
+"id": "t8",
+"src": "oba",
+"kind": "vzorec",
+"m": "cudz",
+"sec": "1 · Budenie a príkony",
+"q": "príkon kotvy: P_{pa} = ?",
+"a": "P_{pa} = P_{pN} − P_{pb}",
+"tab": "P_{paN} = P_{pN} − P_{pb}",
+"note": "len cudzobudený"
+},
+{
+"id": "t9",
+"src": "oba",
+"kind": "vzorec",
+"m": "cudz",
+"sec": "2 · Prúd kotvy, CΦ, momenty",
+"q": "prúd kotvy: I_{aN} = ?",
+"a": "I_{aN} = P_{pa} / U_{N}",
+"tab": "I_{aN} = P_{paN}/U_{Na}",
+"note": "len cudzobudený"
+},
+{
+"id": "t10",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "2 · Prúd kotvy, CΦ, momenty",
+"q": "indukované napätie: U_{iN} = ?",
+"a": "U_{iN} = U_{N} − R_{a} · I_{aN}",
+"tab": "U_{iN} = U_{N} − R_{a}·I_{aN}",
+"note": "srdce motora"
+},
+{
+"id": "t11",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "2 · Prúd kotvy, CΦ, momenty",
+"q": "konštanta: CΦ = ?",
+"a": "CΦ = U_{iN} / Ω_{N}",
+"tab": "CΦ = U_{iN} / Ω_{N}",
+"note": "nezaokrúhľovať"
+},
+{
+"id": "t12",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "2 · Prúd kotvy, CΦ, momenty",
+"q": "elektromagnetický moment: M_{eN} = ?",
+"a": "M_{eN} = CΦ · I_{aN}",
+"tab": "M_{eN} = CΦ·I_{aN}",
+"note": null
+},
+{
+"id": "t13",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "2 · Prúd kotvy, CΦ, momenty",
+"q": "moment na hriadeli: M_{N} = ?",
+"a": "M_{N} = P_{N} / Ω_{N}",
+"tab": "M_{N} = P_{N} / Ω_{N}",
+"note": null
+},
+{
+"id": "t14",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "2 · Prúd kotvy, CΦ, momenty",
+"q": "moment strát: M_{strát} = ?",
+"a": "M_{strát} = M_{eN} − M_{N}",
+"tab": "M_{strát} = M_{eN} − M_{N}",
+"note": null
+},
+{
+"id": "t15",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "3 · Straty",
+"q": "celkové straty: ΔP_{N} = ?",
+"a": "ΔP_{N} = P_{pN} − P_{N}",
+"tab": "ΔP_{N} = P_{pN} − P_{N}",
+"note": "všade"
+},
+{
+"id": "t16",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "3 · Straty",
+"q": "straty v kotve: ΔP_{a} = ?",
+"a": "ΔP_{a} = R_{a} · I_{aN}^{2}",
+"tab": null,
+"note": null
+},
+{
+"id": "t17",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "3 · Straty",
+"q": "straty v budení: ΔP_{b} = ?",
+"a": "ΔP_{b} = R_{b} · I_{b}^{2}",
+"tab": null,
+"note": null
+},
+{
+"id": "t18",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "3 · Straty",
+"q": "straty naprázdno: ΔP_{0} = ? (aj zložky)",
+"a": "ΔP_{0} = ΔP_{N} − ΔP_{a} − ΔP_{b} = ΔP_{Fe} + ΔP_{mech} + ΔP_{ad}",
+"tab": "ΔP_{0} = ΔP_{N} − ΔP_{a} − ΔP_{b} = ΔP_{Fe} + ΔP_{mec} + ΔP_{ad}",
+"note": "všade + napísať zložky"
+},
+{
+"id": "t19",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "3 · Straty",
+"q": "kontrola výsledkov bodov 1–3: ?",
+"a": "M_{strát} · Ω_{N} = ΔP_{0}",
+"tab": "M_{strát}·Ω_{N} = ΔP_{0}",
+"note": "kontrola chytí skoro každú chybu"
+},
+{
+"id": "t20",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "4 · Záber a spúšťací odpor",
+"q": "prúd nakrátko: I_{ak} = ?",
+"a": "I_{ak} = U_{N} / R_{a}",
+"tab": "I_{ak} = U_{N} / R_{a}",
+"note": "n = 0 → U_{i} = 0"
+},
+{
+"id": "t21",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "4 · Záber a spúšťací odpor",
+"q": "záberový prúd: I_{as} = ?",
+"a": "I_{as} = 1,8 · I_{aN}",
+"tab": "I_{as} = k·I_{aN}",
+"note": "k bolo 1,2 / 1,4 / 1,5 / 1,75"
+},
+{
+"id": "t22",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "4 · Záber a spúšťací odpor",
+"q": "celkový odpor pri spúšťaní: R_{as} = ?",
+"a": "R_{as} = U_{N} / I_{as}",
+"tab": "R_{as} = U_{N}/I_{as}",
+"note": null
+},
+{
+"id": "t23",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "4 · Záber a spúšťací odpor",
+"q": "spúšťací odpor: R_{s} = ?",
+"a": "R_{s} = R_{as} − R_{a}",
+"tab": "R_{s} = R_{as} − R_{a}",
+"note": null
+},
+{
+"id": "t24",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "5 · Stupne spúšťača",
+"q": "počet stupňov: m = ?",
+"a": "m = ln(R_{as}/R_{a}) / ln 1,8 → nahor",
+"tab": null,
+"note": null
+},
+{
+"id": "t25",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "5 · Stupne spúšťača",
+"q": "pomer stupňov: λ = ?",
+"a": "λ = (R_{as}/R_{a})^{1/m}",
+"tab": null,
+"note": null
+},
+{
+"id": "t26",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "5 · Stupne spúšťača",
+"q": "minimálny prúd: I_{min} = ?",
+"a": "I_{min} = I_{max} / λ",
+"tab": null,
+"note": null
+},
+{
+"id": "t27",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "5 · Stupne spúšťača",
+"q": "odpory stupňov: R_{1}, R_{k+1} = ?",
+"a": "R_{1} = R_{as}, R_{k+1} = R_{k} / λ, … R_{a}",
+"tab": null,
+"note": null
+},
+{
+"id": "t28",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "5 · Stupne spúšťača",
+"q": "otáčky pri prepnutí: n = ?",
+"a": "n = (U_{N} − R_{k} · I_{min}) / CΦ · 60/2π",
+"tab": null,
+"note": null
+},
+{
+"id": "t29",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "Charakteristika",
+"q": "priamka charakteristiky: Ω = ?",
+"a": "Ω = U / CΦ − R_{a} / (CΦ)^{2} · M_{e}",
+"tab": null,
+"note": null
+},
+{
+"id": "t30",
+"src": "oba",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "Charakteristika",
+"q": "otáčky ideálne naprázdno: Ω_{0} = ?",
+"a": "Ω_{0} = U / CΦ",
+"tab": "Ω_{0} = U_{N} / CΦ  (n_{0} = 60·Ω_{0}/2π)",
+"note": "na kreslenie charakteristiky"
+},
+{
+"id": "t31",
+"src": "tahak",
+"kind": "vzorec",
+"m": "der",
+"sec": "Charakteristika · iné typy",
+"q": "prúd zo siete: I = ?",
+"a": "I = I_{a} + I_{b}",
+"tab": null,
+"note": null
+},
+{
+"id": "t32",
+"src": "tahak",
+"kind": "vzorec",
+"m": "ser",
+"sec": "Charakteristika · iné typy",
+"q": "moment: M = ?",
+"a": "M = K · I_{a}^{2}",
+"tab": null,
+"note": null
+},
+{
+"id": "t33",
+"src": "tahak",
+"kind": "vzorec",
+"m": "ser",
+"sec": "Charakteristika · iné typy",
+"q": "prúd kotvy pri inom momente: I_{a}' = ?",
+"a": "I_{a}' = I_{aN} · √(M'/M_{N})",
+"tab": null,
+"note": null
+},
+{
+"id": "t34",
+"src": "tahak",
+"kind": "vzorec",
+"m": "vseob",
+"sec": "Päta ťaháku",
+"q": "5 pravidiel z päty ťaháku?",
+"a": "Ω v rad/s · η desatinne · výkony vo W · každý výsledok s jednotkou · M_{strát} vyjde malé kladné",
+"tab": null,
+"note": null
+},
+{
+"id": "b1",
+"src": "tabulka",
+"kind": "vzorec",
+"m": "der",
+"sec": "Tabuľka",
+"q": "straty z percent: ΔP_{x} = ?",
+"a": "ΔP_{x} = ΔP_{x%}/100 · P_{pN}",
+"note": "derivačný: straty v % z príkonu"
+},
+{
+"id": "b2",
+"src": "tabulka",
+"kind": "vzorec",
+"m": "der",
+"sec": "Tabuľka",
+"q": "prúd zo siete: I_{N} = ?",
+"a": "I_{N} = P_{pN} / U_{N}",
+"note": "len derivačný"
+},
+{
+"id": "b3",
+"src": "tabulka",
+"kind": "vzorec",
+"m": "der",
+"sec": "Tabuľka",
+"q": "prúd kotvy: I_{aN} = ?",
+"a": "I_{aN} = I_{N} − I_{b}",
+"note": "len derivačný"
+},
+{
+"id": "b4",
+"src": "tabulka",
+"kind": "vzorec",
+"m": "der",
+"sec": "Tabuľka",
+"q": "odpor budenia: R_{b} = ?",
+"a": "R_{b} = U_{N}^{2} / ΔP_{b}",
+"note": "derivačný (Z2, Z3, Z4, Z6)"
+},
+{
+"id": "b5",
+"src": "tabulka",
+"kind": "vzorec",
+"m": "der",
+"sec": "Tabuľka",
+"q": "budiaci prúd: I_{b} = ?",
+"a": "I_{b} = U_{N}/R_{b}",
+"note": "derivačný (Z2, Z3, Z4, Z6)"
+},
+{
+"id": "b6",
+"src": "tabulka",
+"kind": "vzorec",
+"m": "der",
+"sec": "Tabuľka",
+"q": "odpor kotvy: R_{a} = ?",
+"a": "R_{a} = ΔP_{aN} / I_{aN}^{2}",
+"note": "derivačný"
+},
+{
+"id": "b7",
+"src": "tabulka",
+"kind": "vzorec",
+"m": "der",
+"sec": "Tabuľka",
+"q": "celkový prúd nakrátko zo siete: I_{k} = ?",
+"a": "I_{k} = I_{ak} + I_{b}",
+"note": "derivačný: zo siete ide aj budenie"
+}
+];
+const KEY = "es1anki_v1";
+const FILTERS = [
+  ["all","Všetko", c=>true],
+  ["vzorec","Len vzorce", c=>c.kind==="vzorec"],
+  ["teoria","Len teória", c=>c.kind==="teoria"],
+  ["der","Derivačný", c=>c.m==="der"],
+  ["cudz","Cudzobudený", c=>c.m==="cudz"],
+];
+const MOTOR = {der:"Derivačný",cudz:"Cudzobudený",ser:"Sériový",vseob:"JS motor"};
+const SRC = {karticky:"karticky.md",tahak:"ťahák vzorcov",tabulka:"tabuľka „Opakujúce sa vzorce“",oba:"ťahák + tabuľka"};
+const byId = Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const today = () => new Date().toLocaleDateString("sv"); // YYYY-MM-DD local
+
+let S = load();
+let flipped = false, history = [], resetArm = 0;
+
+function load(){
+  let s; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if(!s || typeof s!=="object") s = {};
+  s.cards = s.cards || {}; s.filter = s.filter || "all"; s.queue = Array.isArray(s.queue) ? s.queue : null;
+  if(s.day !== today()){ s.day = today(); s.queue = null; for(const k in s.cards){ s.cards[k].d = 0; s.cards[k].s = 0; } }
+  return s;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function st(id){ return S.cards[id] || (S.cards[id] = {k:0,s:0,d:0}); }
+function inFilter(){ const f = FILTERS.find(f=>f[0]===S.filter)[2]; return CARDS.filter(f); }
+function buildQueue(){
+  const cs = inFilter().filter(c=>!st(c.id).d);
+  S.queue = [...cs.filter(c=>!st(c.id).k), ...cs.filter(c=>st(c.id).k)].map(c=>c.id);
+}
+function validQueue(){
+  if(!S.queue) return false;
+  const allowed = new Set(inFilter().map(c=>c.id));
+  return S.queue.every(id=>allowed.has(id) && byId[id]);
+}
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmt(s){
+  if(!s) return "";
+  return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")
+    .replace(/_\{([^}]*)\}/g,"<sub>$1</sub>").replace(/\^\{([^}]*)\}/g,"<sup>$1</sup>");
+}
+
+function renderFilters(){
+  const el = document.getElementById("filters"); el.innerHTML = "";
+  for(const [id,label,f] of FILTERS){
+    const b = document.createElement("button"); b.className = "chip";
+    b.textContent = `${label} ${CARDS.filter(f).length}`;
+    b.setAttribute("aria-pressed", S.filter===id);
+    b.onclick = ()=>{ if(S.filter===id) return; S.filter = id; history = []; buildQueue(); flipped = false; save(); render(); renderFilters(); };
+    el.appendChild(b);
+  }
+}
+
+function render(){
+  if(!validQueue()){ buildQueue(); save(); }
+  const pool = inFilter(), known = pool.filter(c=>st(c.id).k).length;
+  document.getElementById("count").innerHTML = `${known} / ${pool.length} <small>viem</small>`;
+  document.getElementById("bar").style.width = (pool.length ? 100*known/pool.length : 0) + "%";
+  document.getElementById("left").textContent = `dnes ešte ${S.queue.length}`;
+  document.getElementById("undo").disabled = !history.length;
+  const main = document.getElementById("main"), foot = document.getElementById("foot");
+  if(!S.queue.length){
+    main.innerHTML = `<div class="done"><b>Hotovo na dnes ✓</b><div>${known} / ${pool.length} kartičiek v tomto filtri vieš.</div>
+      <button class="show" style="max-width:320px" id="again">Prejsť ich ešte raz</button></div>`;
+    foot.innerHTML = "";
+    document.getElementById("again").onclick = ()=>{ snapshot(); pool.forEach(c=>{st(c.id).d=0; st(c.id).s=0;}); buildQueue(); save(); render(); };
+    return;
+  }
+  const c = byId[S.queue[0]];
+  const tags = `<span class="tag ${c.m}">${MOTOR[c.m]}</span><span class="tag">${c.kind==="vzorec" ? "vzorec" + (c.sec? " · "+esc(c.sec):"") : "kartička " + c.id.slice(1)}</span>`;
+  let ans;
+  if(c.kind==="vzorec"){
+    ans = `<div class="fx">${fmt(c.a)}</div>`;
+    if(c.tab && c.tab!==c.a) ans += `<div class="alt">v tabuľke:<div class="fx">${fmt(c.tab)}</div></div>`;
+    if(c.note) ans += `<div class="note">${fmt(c.note)}</div>`;
+  } else ans = `<div class="txt">${fmt(c.a)}</div>`;
+  main.innerHTML = `<div class="card${flipped?" flipped":""}" id="card"><div class="glow" id="glow"></div>
+    <div class="meta">${tags}</div><div class="q">${fmt(c.q)}</div>
+    <div class="hint">ťukni na kartu</div>
+    <div class="ans">${ans}<div class="src">zdroj: ${SRC[c.src]}</div></div></div>`;
+  foot.innerHTML = flipped
+    ? `<div class="grades"><button class="g g1" data-g="1">Znova<small>o 3 ďalej</small></button><button class="g g2" data-g="2">Ťažké<small>o 6 ďalej</small></button><button class="g g3" data-g="3">Dobré<small>${st(c.id).s>=1?"hotová":"ešte raz"}</small></button><button class="g g4" data-g="4">Ľahké<small>hotová</small></button></div><div class="keys">1 Znova · 2 Ťažké · 3 Dobré · 4 Ľahké · Z späť · ← → swipe</div>`
+    : `<button class="show" id="show">Ukázať odpoveď</button><div class="keys">medzerník = otočiť</div>`;
+  foot.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>grade(+b.dataset.g));
+  const sh = document.getElementById("show"); if(sh) sh.onclick = flip;
+  bindCard(document.getElementById("card"));
+}
+
+function flip(){ flipped = !flipped; render(); }
+function snapshot(){ history.push(JSON.stringify({S,flipped})); if(history.length>30) history.shift(); }
+function undo(){ if(!history.length) return; const h = JSON.parse(history.pop()); S = h.S; flipped = true; save(); render(); }
+
+function grade(g){
+  if(!flipped || !S.queue.length) return;
+  snapshot();
+  const id = S.queue.shift(), x = st(id);
+  const put = n => S.queue.splice(Math.min(n, S.queue.length), 0, id);
+  if(g===1){ x.k=0; x.s=0; put(3); }
+  else if(g===2){ x.k=1; x.s=0; put(6); }
+  else if(g===3){ x.k=1; x.s++; if(x.s>=2) x.d=1; else S.queue.push(id); }
+  else { x.k=1; x.d=1; }
+  flipped = false; save(); render();
+}
+
+function bindCard(card){
+  let x0=0,y0=0,dx=0,dy=0,active=false,horiz=null;
+  const glow = card.querySelector("#glow");
+  card.addEventListener("touchstart",e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; dx=dy=0; active=true; horiz=null; card.classList.remove("anim"); },{passive:true});
+  card.addEventListener("touchmove",e=>{
+    if(!active) return; const t=e.touches[0]; dx=t.clientX-x0; dy=t.clientY-y0;
+    if(horiz===null && Math.abs(dx)+Math.abs(dy)>10) horiz = Math.abs(dx)>Math.abs(dy);
+    if(horiz){ e.preventDefault(); card.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`;
+      glow.style.opacity = Math.min(Math.abs(dx)/120,.5);
+      glow.style.background = dx<0 ? "var(--again)" : "var(--good)"; }
+  },{passive:false});
+  card.addEventListener("touchend",()=>{
+    if(!active) return; active=false;
+    if(horiz && Math.abs(dx)>90){
+      if(!flipped){ spring(); flip(); return; }
+      card.classList.add("anim"); card.style.transform=`translateX(${dx<0?-600:600}px) rotate(${dx<0?-20:20}deg)`; card.style.opacity=0;
+      setTimeout(()=>grade(dx<0?1:3),180); return;
+    }
+    spring();
+    if(horiz===null && Math.abs(dx)<10 && Math.abs(dy)<10) { tapGuard = Date.now(); flip(); }
+  });
+  card.addEventListener("click",()=>{ if(Date.now()-tapGuard<600) return; flip(); });
+  function spring(){ card.classList.add("anim"); card.style.transform=""; glow.style.opacity=0; }
+}
+let tapGuard = 0;
+
+document.addEventListener("keydown",e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.code==="Space"){ e.preventDefault(); if(S.queue.length) flip(); }
+  else if(/^[1-4]$/.test(e.key)) grade(+e.key);
+  else if(e.key==="z"||e.key==="Z"||e.key==="Backspace") undo();
+  else if(e.key==="ArrowLeft") grade(1);
+  else if(e.key==="ArrowRight") grade(3);
+});
+document.getElementById("undo").onclick = undo;
+document.getElementById("reset").onclick = function(){
+  if(Date.now()-resetArm < 3000){
+    S = {cards:{},filter:S.filter,queue:null,day:today()}; history=[]; flipped=false; save();
+    this.textContent="Reset"; this.classList.remove("warn"); render(); renderFilters(); return;
+  }
+  resetArm = Date.now(); this.textContent="Naozaj?"; this.classList.add("warn");
+  setTimeout(()=>{ this.textContent="Reset"; this.classList.remove("warn"); }, 3000);
+};
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && S.day!==today()){ S = load(); S.day=today(); render(); } });
+
+renderFilters(); render();
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
